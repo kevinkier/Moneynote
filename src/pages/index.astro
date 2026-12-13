@@ -7,7 +7,7 @@ import { formatDate, readingMinutes, sortByDate } from '../lib/posts';
 
 const all = sortByDate(await getCollection('posts'));
 const [lead, ...rest] = all;
-const featured = rest.slice(0, 8);
+const featured = rest.slice(0, 9);
 const counts = all.reduce<Record<string, number>>((acc, post) => {
   acc[post.data.category] = (acc[post.data.category] ?? 0) + 1;
   return acc;

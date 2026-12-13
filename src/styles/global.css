@@ -170,24 +170,54 @@ h4 {
 
 @media (max-width: 720px) {
   .site-header .wrap {
-    height: auto;
-    padding-top: 10px;
-    padding-bottom: 8px;
-    flex-wrap: wrap;
-    gap: 6px;
+    height: 58px;
+    flex-wrap: nowrap;
+    padding-top: 0;
+    padding-bottom: 0;
+    gap: 10px;
+  }
+  .brand-sub {
+    display: none;
+  }
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    font-size: 15px;
+  }
+  .brand-name {
+    font-size: 16.5px;
   }
   .site-nav {
-    width: 100%;
+    width: auto;
+    flex: 1;
+    justify-content: flex-end;
     overflow-x: auto;
-    padding-bottom: 4px;
+    padding-bottom: 0;
     scrollbar-width: none;
   }
   .site-nav::-webkit-scrollbar {
     display: none;
   }
   .site-nav a {
-    padding: 6px 10px;
-    font-size: 13.5px;
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 600px) {
+  .prose {
+    font-size: 16.2px;
+    line-height: 1.85;
+  }
+  .post-header {
+    padding-top: 30px;
+  }
+  .post-cover {
+    margin-top: 22px;
+  }
+  .section {
+    padding-top: 38px;
   }
 }
 
@@ -429,9 +459,6 @@ h4 {
   .featured {
     grid-template-columns: 1fr;
     gap: 18px;
-  }
-  .featured-cover {
-    aspect-ratio: 16 / 10;
   }
 }
 
