@@ -31,7 +31,7 @@ src/
   pages/                홈·전체글·카테고리·태그·소개·개인정보·문의·404·rss·robots
   styles/global.css     디자인 토큰과 전체 스타일
 public/
-  images/posts/{편번호}/01.png ~ 10.png   카드뉴스 이미지
+  images/posts/{편번호}/01.png(표지), 02~10.webp(본문 카드)
   favicon.svg
 ```
 
@@ -53,11 +53,13 @@ cover: "/images/posts/20/01.png"
 본문...
 ```
 
-2. 카드뉴스 이미지를 `public/images/posts/20/01.png` ~ `10.png` 로 넣습니다.
+2. 카드뉴스 이미지를 `public/images/posts/20/` 에 넣습니다.
+   - `01.png` — 표지(목록·OG 이미지에 쓰여 PNG 유지)
+   - `02.webp` ~ `10.webp` — 본문 카드(용량을 줄이려고 WebP로 저장)
 3. 본문에서 이미지가 들어갈 자리에 아래처럼 씁니다. `@@IMG@@` 는 빌드할 때 실제 이미지 주소로 바뀝니다.
 
 ```markdown
-![카드 01](@@IMG@@/posts/20/01.png)
+![카드 02](@@IMG@@/posts/20/02.webp)
 ```
 
 ## 배포 (Cloudflare Pages)

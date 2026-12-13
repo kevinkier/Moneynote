@@ -689,6 +689,13 @@ h4 {
   line-height: 1.75;
 }
 
+.post-note a {
+  color: var(--brand-strong);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .post-nav {
   display: grid;
   grid-template-columns: 1fr 1fr;
