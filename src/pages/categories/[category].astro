@@ -1,0 +1,44 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { CATEGORIES, type CategoryKey } from '../../consts';
+import { sortByDate } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  const used = new Set(posts.map((post) => post.data.category));
+  return Object.keys(CATEGORIES)
+    .filter((key) => used.has(key))
+    .map((key) => ({ params: { category: key } }));
+}
+
+const { category } = Astro.params;
+const meta = CATEGORIES[category as CategoryKey];
+const posts = sortByDate(await getCollection('posts')).filter(
+  (post) => post.data.category === category,
+);
+---
+
+<BaseLayout
+  title={`${meta.label} 글 모음`}
+  description={`${meta.description} 머니노트 ${meta.label} 카테고리에 ${posts.length}편의 글이 있습니다.`}
+>
+  <div class="wrap">
+    <section class="section" style="padding-top:52px">
+      <nav class="breadcrumb">
+        <a href="/categories">카테고리</a>
+      </nav>
+      <div class="section-head">
+        <div>
+          <h2 style="font-size:26px">{meta.label}</h2>
+          <p style="margin:8px 0 0;color:var(--muted);font-size:14.5px">{meta.description}</p>
+        </div>
+        <span style="color:var(--muted);font-size:14px">{posts.length}편</span>
+      </div>
+      <div class="grid">
+        {posts.map((post) => <PostCard post={post} />)}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

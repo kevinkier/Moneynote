@@ -1,0 +1,174 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { SITE, categoryLabel } from '../../consts';
+import {
+  formatDate,
+  isoDate,
+  neighbours,
+  readingMinutes,
+  relatedPosts,
+  sortByDate,
+} from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const posts = sortByDate(await getCollection('posts'));
+const { Content, headings } = await render(post);
+const toc = headings.filter((h) => h.depth === 2);
+const { newer, older } = neighbours(posts, post);
+const related = relatedPosts(posts, post, 3);
+const url = new URL(`/posts/${post.id}`, Astro.site).href;
+const coverUrl = post.data.cover ? new URL(post.data.cover, Astro.site).href : undefined;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description: post.data.description,
+  image: coverUrl ? [coverUrl] : undefined,
+  datePublished: post.data.pubDate.toISOString(),
+  dateModified: (post.data.updatedDate ?? post.data.pubDate).toISOString(),
+  inLanguage: 'ko-KR',
+  mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+  author: { '@type': 'Organization', name: SITE.author, url: Astro.site?.href },
+  publisher: {
+    '@type': 'Organization',
+    name: SITE.name,
+    url: Astro.site?.href,
+  },
+  articleSection: categoryLabel(post.data.category),
+  keywords: post.data.tags.join(', '),
+};
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  image={post.data.cover}
+  type="article"
+  jsonLd={jsonLd}
+  publishedTime={post.data.pubDate.toISOString()}
+>
+  <article>
+    <header class="post-header">
+      <nav class="breadcrumb" aria-label="위치">
+        <a href="/">홈</a>
+        <span>/</span>
+        <a href={`/categories/${post.data.category}`}>{categoryLabel(post.data.category)}</a>
+      </nav>
+      <h1>{post.data.title}</h1>
+      <p class="lead">{post.data.description}</p>
+      <div class="meta">
+        <span>{categoryLabel(post.data.category)}</span>
+        <span class="dot"></span>
+        <time datetime={isoDate(post.data.pubDate)}>{formatDate(post.data.pubDate)}</time>
+        <span class="dot"></span>
+        <span>약 {readingMinutes(post.body)}분</span>
+        {
+          post.data.episode && (
+            <>
+              <span class="dot"></span>
+              <span>카드뉴스 {post.data.episode}편</span>
+            </>
+          )
+        }
+      </div>
+    </header>
+
+    {
+      post.data.cover && (
+        <div class="post-cover">
+          <img
+            src={post.data.cover}
+            alt={`${post.data.title} 카드뉴스 표지`}
+            width="1080"
+            height="1350"
+            loading="eager"
+            decoding="async"
+          />
+        </div>
+      )
+    }
+
+    <div class="post-layout">
+      <div class="prose">
+        <Content />
+        <AdSlot />
+      </div>
+
+      {
+        toc.length > 2 && (
+          <aside class="toc" aria-label="목차">
+            <div class="toc-title">목차</div>
+            <ol>
+              {toc.map((h) => (
+                <li>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ol>
+          </aside>
+        )
+      }
+    </div>
+  </article>
+
+  <div class="post-foot">
+    <div class="chips">
+      {
+        post.data.tags.slice(0, 12).map((tag) => (
+          <a class="chip chip--tag" href={`/tags/${encodeURIComponent(tag)}`}>
+            #{tag}
+          </a>
+        ))
+      }
+    </div>
+
+    <div class="post-note">
+      이 글은 작성 시점에 공개된 법령·정부 보도자료·공단 안내를 기준으로 정리한 정보입니다. 제도는 이후
+      바뀔 수 있고, 실제 금액과 대상은 개인의 소득·재산·가구 상황에 따라 달라집니다. 신청이나 신고 전에
+      담당 기관의 최신 안내를 한 번 더 확인하세요. 내용 중 사실과 다른 부분을 발견하시면
+      <a href="/contact">문의 페이지</a>로 알려 주시면 확인 후 바로 고치겠습니다.
+    </div>
+
+    <nav class="post-nav" aria-label="이전·다음 글">
+      {
+        older ? (
+          <a href={`/posts/${older.id}`}>
+            <span>← 이전 글</span>
+            <strong>{older.data.title}</strong>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+      {
+        newer && (
+          <a class="next" href={`/posts/${newer.id}`}>
+            <span>다음 글 →</span>
+            <strong>{newer.data.title}</strong>
+          </a>
+        )
+      }
+    </nav>
+  </div>
+
+  <div class="wrap">
+    <section class="section">
+      <div class="section-head">
+        <h2>같이 읽으면 좋은 글</h2>
+        <a href="/posts">전체 글 보기 →</a>
+      </div>
+      <div class="grid">
+        {related.map((item) => <PostCard post={item} />)}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

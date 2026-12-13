@@ -1,0 +1,36 @@
+---
+import { categoryLabel } from '../consts';
+import { formatDate, type Post } from '../lib/posts';
+
+interface Props {
+  post: Post;
+  eager?: boolean;
+}
+
+const { post, eager = false } = Astro.props;
+const href = `/posts/${post.id}`;
+---
+
+<a class="card" href={href}>
+  <div class="card-cover">
+    {
+      post.data.cover && (
+        <img
+          src={post.data.cover}
+          alt={`${post.data.title} 카드뉴스 표지`}
+          width="1080"
+          height="1350"
+          loading={eager ? 'eager' : 'lazy'}
+          decoding="async"
+        />
+      )
+    }
+  </div>
+  <div class="meta">
+    <span>{categoryLabel(post.data.category)}</span>
+    <span class="dot"></span>
+    <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+  </div>
+  <h3>{post.data.title}</h3>
+  <p>{post.data.description}</p>
+</a>

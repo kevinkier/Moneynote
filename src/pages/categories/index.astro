@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CATEGORIES } from '../../consts';
+import { getCollection } from 'astro:content';
+
+const posts = await getCollection('posts');
+const counts = posts.reduce<Record<string, number>>((acc, post) => {
+  acc[post.data.category] = (acc[post.data.category] ?? 0) + 1;
+  return acc;
+}, {});
+const entries = Object.entries(CATEGORIES).filter(([key]) => counts[key]);
+---
+
+<BaseLayout title="카테고리" description="머니노트의 주제별 글 모음입니다. 제도변경, 세금, 연봉·급여, 지원금·복지, 주거·대출, 보험, 교통, 자산·저축, 자영업·소상공인.">
+  <div class="wrap">
+    <section class="section" style="padding-top:52px">
+      <div class="section-head">
+        <h2>카테고리</h2>
+      </div>
+      <div class="grid">
+        {
+          entries.map(([key, value]) => (
+            <a class="card" href={`/categories/${key}`}>
+              <div
+                style="border:1px solid var(--line);border-radius:14px;padding:26px 22px;background:linear-gradient(180deg,#fff,#fbfcfd);min-height:170px;display:flex;flex-direction:column;gap:10px"
+              >
+                <div class="meta">
+                  <span style="color:var(--brand);font-weight:700">{value.label}</span>
+                  <span class="dot"></span>
+                  <span>{counts[key]}편</span>
+                </div>
+                <h3 style="font-size:17px">{value.description}</h3>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+</BaseLayout>

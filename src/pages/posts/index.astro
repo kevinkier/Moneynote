@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getCollection } from 'astro:content';
+import { sortByDate } from '../../lib/posts';
+
+const posts = sortByDate(await getCollection('posts'));
+---
+
+<BaseLayout title="전체 글" description={`머니노트에 정리한 글 ${posts.length}편을 날짜순으로 모았습니다.`}>
+  <div class="wrap">
+    <section class="section" style="padding-top:52px">
+      <div class="section-head">
+        <h2>전체 글 <span style="color:var(--muted);font-weight:600;font-size:15px">{posts.length}편</span></h2>
+      </div>
+      <div class="grid">
+        {posts.map((post) => <PostCard post={post} />)}
+      </div>
+    </section>
+  </div>
+</BaseLayout>

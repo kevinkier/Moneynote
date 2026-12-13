@@ -1,0 +1,122 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import { SITE, CATEGORIES, categoryLabel } from '../consts';
+import { getCollection } from 'astro:content';
+import { formatDate, readingMinutes, sortByDate } from '../lib/posts';
+
+const all = sortByDate(await getCollection('posts'));
+const [lead, ...rest] = all;
+const featured = rest.slice(0, 8);
+const counts = all.reduce<Record<string, number>>((acc, post) => {
+  acc[post.data.category] = (acc[post.data.category] ?? 0) + 1;
+  return acc;
+}, {});
+const activeCategories = Object.entries(CATEGORIES).filter(([key]) => counts[key]);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: `${SITE.name} (${SITE.nameEn})`,
+    url: Astro.site?.href,
+    inLanguage: 'ko-KR',
+    description: SITE.description,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Blog',
+    name: SITE.name,
+    url: Astro.site?.href,
+    blogPost: all.slice(0, 10).map((post) => ({
+      '@type': 'BlogPosting',
+      headline: post.data.title,
+      url: new URL(`/posts/${post.id}`, Astro.site).href,
+      datePublished: post.data.pubDate.toISOString(),
+    })),
+  },
+];
+---
+
+<BaseLayout jsonLd={jsonLd}>
+  <section class="hero">
+    <div class="wrap">
+      <span class="eyebrow">생활금융 · 지원제도 · 2027 개편</span>
+      <h1>
+        돈에 닿는 숫자만 골라<br />
+        <em>표로 정리했습니다</em>
+      </h1>
+      <p>
+        바뀌는 제도가 많아도, 결국 궁금한 건 "내 통장에 얼마가 들어오고 나가느냐"입니다.
+        공식 자료로 확인한 숫자만 모아 카드뉴스와 표로 정리합니다.
+      </p>
+      <div class="hero-stats">
+        <span>정리한 글 <strong>{all.length}편</strong></span>
+        <span>최근 업데이트 <strong>{formatDate(all[0].data.pubDate)}</strong></span>
+        <span>카테고리 <strong>{activeCategories.length}개</strong></span>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="section">
+      <div class="section-head">
+        <h2>최신 글</h2>
+        <a href="/posts">전체 글 보기 →</a>
+      </div>
+      {
+        lead && (
+          <a class="featured" href={`/posts/${lead.id}`}>
+            <div class="featured-cover">
+              {lead.data.cover && (
+                <img
+                  src={lead.data.cover}
+                  alt={`${lead.data.title} 카드뉴스 표지`}
+                  width="1080"
+                  height="1350"
+                  loading="eager"
+                  decoding="async"
+                />
+              )}
+            </div>
+            <div class="featured-body">
+              <span class="kicker">{categoryLabel(lead.data.category)}</span>
+              <h3>{lead.data.title}</h3>
+              <p>{lead.data.description}</p>
+              <div class="meta">
+                <time datetime={lead.data.pubDate.toISOString()}>{formatDate(lead.data.pubDate)}</time>
+                <span class="dot"></span>
+                <span>약 {readingMinutes(lead.body)}분</span>
+              </div>
+            </div>
+          </a>
+        )
+      }
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>카테고리로 찾기</h2>
+      </div>
+      <div class="chips">
+        {
+          activeCategories.map(([key, value]) => (
+            <a class="chip" href={`/categories/${key}`}>
+              {value.label}
+              <span style="color:var(--muted);font-weight:500">{counts[key]}</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>함께 보면 좋은 글</h2>
+      </div>
+      <div class="grid">
+        {featured.map((post) => <PostCard post={post} />)}
+      </div>
+    </section>
+  </div>
+</BaseLayout>
