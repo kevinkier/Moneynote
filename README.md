@@ -4,7 +4,7 @@
 주거·대출, 보험, 자산관리를 다룹니다.
 
 - Astro 5 정적 빌드 (`output: static`) — 서버 런타임 없이 Cloudflare Pages 같은 정적 호스팅에 그대로 올라갑니다.
-- 글 19편 + 카드뉴스 이미지 190장이 함께 들어 있습니다.
+- 글 23편 + 카드뉴스 이미지 230장이 함께 들어 있습니다.
 - 애드센스 승인을 염두에 둔 `/about`, `/privacy`, `/contact`, `sitemap-index.xml`, `robots.txt`, `/rss.xml`, OpenGraph/JSON-LD 포함.
 
 ## 로컬에서 실행
