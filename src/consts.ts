@@ -6,7 +6,6 @@ export const SITE = {
     '머니노트는 2027년 제도 변경, 세금, 지원금, 주거·대출, 보험, 자산관리를 공식 자료의 숫자로 정리하는 블로그입니다. 카드뉴스로 본 내용을 표와 계산으로 더 자세히 확인하세요.',
   author: '머니노트',
   email: 'kiermaier7@gmail.com',
-  kakao: 'https://open.kakao.com/o/siZLKyqh',
   instagram: 'https://www.instagram.com/moneyshift.team',
   threads: 'https://www.threads.com/@moneyshift.team',
   navBlog: 'https://blog.naver.com/maier7',
