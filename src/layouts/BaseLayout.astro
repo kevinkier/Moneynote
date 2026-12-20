@@ -24,7 +24,10 @@ const {
 
 const site = Astro.site ?? new URL('https://moneynote.pages.dev');
 const cleanPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
-const canonical = new URL(cleanPath, site).href;
+// Cloudflare Pages 는 디렉터리 형식 페이지를 끝 슬래시 URL 로 308 리다이렉트한다.
+// canonical·og:url 이 최종 URL 과 같도록 홈(/)을 제외하고 끝 슬래시를 붙인다.
+const canonicalPath = cleanPath === '/' ? '/' : `${cleanPath}/`;
+const canonical = new URL(canonicalPath, site).href;
 const pageTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} — ${SITE.tagline}`;
 const ogImage = image ? new URL(image, site).href : new URL('/images/posts/1/01.png', site).href;
 const adsenseClient = import.meta.env.PUBLIC_ADSENSE_CLIENT;

@@ -24,7 +24,7 @@ const { Content, headings } = await render(post);
 const toc = headings.filter((h) => h.depth === 2);
 const { newer, older } = neighbours(posts, post);
 const related = relatedPosts(posts, post, 3);
-const url = new URL(`/posts/${post.id}`, Astro.site).href;
+const url = new URL(`/posts/${post.id}/`, Astro.site).href;
 const coverUrl = post.data.cover ? new URL(post.data.cover, Astro.site).href : undefined;
 
 const jsonLd = {

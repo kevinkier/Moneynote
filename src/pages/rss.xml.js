@@ -9,7 +9,7 @@ export async function GET(context) {
     title: `${SITE.name} (${SITE.nameEn})`,
     description: SITE.description,
     site: context.site,
-    trailingSlash: false,
+    trailingSlash: true,
     customData: '<language>ko-KR</language>',
     items: posts.map((post) => ({
       title: post.data.title,
